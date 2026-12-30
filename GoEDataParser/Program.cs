@@ -1,4 +1,5 @@
-﻿using GoEDataParser.Downloader.ConsumptionDownloader;
+﻿using System.Globalization;
+using GoEDataParser.Downloader.ConsumptionDownloader;
 using GoEDataParser.Models;
 using GoEDataParser.Parser;
 using GoEDataParser.Parser.Parser;
@@ -147,15 +148,16 @@ public abstract class ChargeData
             Usage: dotnet run --project GoEDataParser/GoEDataParser.csproj <options>
                     
             Options: 
-                -csv    Download charge data as CSV file and parse it
-                -json   Download charge data as JSON and parse it
-                -mysql                          Use MySQL instead of mongo to store charges
-                -no-store                        Do not store charges in db    
-                -import-consumption-file <file>  Import consumption file and store in db
-                -list                           List charges
-                -list-eg                         List charges with consumptions data (slow)
-                -read-consumptions              Read consumptions from file instead of db
-                -update-consumptions            Update read consumptions from file in db
+                -csv                                Download charge data as CSV file and parse it
+                -json                               Download charge data as JSON and parse it
+                -mysql                              Use MySQL instead of mongo to store charges
+                -no-store                           Do not store charges in db    
+                -import-consumption-file <file>     Import consumption file and store in db
+                -download-consumption-file <date>   Download and import consumptions from NetzOOE
+                -list                               List charges
+                -list-eg                            List charges with consumptions data (slow)
+                -read-consumptions                  Read consumptions from file instead of db
+                -update-consumptions                Update read consumptions from file in db
             """
         );
     }
@@ -170,6 +172,8 @@ public abstract class ChargeData
         // args = args.Append("-csv").ToArray();
         // args = args.Append("-json").ToArray();
         // args = args.Append("-mysql").ToArray();
+        // args = args.Append("-download-consumption-file").ToArray();
+        // args = args.Append("2026-12").ToArray();
 
         if (args.Contains("-help"))
         {
@@ -240,11 +244,11 @@ public abstract class ChargeData
             var index = args.ToList().IndexOf("-download-consumption-file");
             var yearmonth = args[index + 1];
 
-            var from = DateTime.Parse(yearmonth);
+            var from = DateTime.Parse(yearmonth, CultureInfo.InvariantCulture);
             var fromDate = new DateTime(from.Year, from.Month, 1);
             var toDate = fromDate.AddMonths(1).AddDays(-1);
             
-            var fileName = $"/home/martin/Downloads/manager_eg_{fromDate.ToString("yyyy_MM")}.csv";
+            var fileName = $"/home/martin/Downloads/manager_eg_{fromDate.ToString("yyyy_MM", CultureInfo.InvariantCulture)}.csv";
 
             Console.WriteLine($"Downloading from {fromDate} to {toDate}, storing in {fileName}");
             

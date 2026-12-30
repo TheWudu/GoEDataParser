@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
@@ -166,7 +167,7 @@ public partial class NetOoeConsumptionDownloader : IConsumptionDownloader
         detailResponse.EnsureSuccessStatusCode();
 
         var detail = JsonSerializer.Deserialize<PodDetailResponse>(await detailResponse.Content.ReadAsStringAsync(), _jsonOptions);
-        var timeslice = detail?.EnergyCommunityData?.Timeslices.FirstOrDefault();
+        var timeslice = detail?.EnergyCommunityData.Timeslices.FirstOrDefault();
         var contractAccount = detail?.Contracts.FirstOrDefault()?.ContractAccount;
         if (detail is null || timeslice is null || contractAccount is null)
             throw new Exception("Pod has no energy community or contract account");
@@ -199,8 +200,8 @@ public partial class NetOoeConsumptionDownloader : IConsumptionDownloader
                 contractAccountNumber = _contractAccountNumber,
                 timerange = new
                 {
-                    from = fromDate.ToString("yyyy-MM-dd"),
-                    to = toDate.ToString("yyyy-MM-dd")
+                    from = fromDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                    to = toDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
                 }
             },
             new
@@ -213,8 +214,8 @@ public partial class NetOoeConsumptionDownloader : IConsumptionDownloader
                 contractAccountNumber = _contractAccountNumber,
                 timerange = new
                 {
-                    from = fromDate.ToString("yyyy-MM-dd"),
-                    to = toDate.ToString("yyyy-MM-dd")
+                    from = fromDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                    to = toDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
                 }
             }
         };
